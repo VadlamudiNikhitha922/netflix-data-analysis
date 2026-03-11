@@ -1,0 +1,87 @@
+# Netflix Reviews Data Analysis
+
+# Step 1: Import Libraries
+import pandas as pd
+import matplotlib.pyplot as plt
+from textblob import TextBlob
+
+# Step 2: Load Dataset
+df = pd.read_csv("netflix_reviews.csv")
+
+print("First 5 rows:")
+print(df.head())
+
+# Step 3: Dataset Information
+print("\nDataset Info:")
+print(df.info())
+
+# Step 4: Missing Values
+print("\nMissing Values:")
+print(df.isnull().sum())
+
+# Step 5: Basic Statistics
+print("\nAverage Rating:")
+print(df['score'].mean())
+
+print("\nRating Distribution:")
+print(df['score'].value_counts())
+
+# Step 6: Ratings Visualization
+plt.figure()
+df['score'].value_counts().sort_index().plot(kind='bar')
+plt.title("Netflix Ratings Distribution")
+plt.xlabel("Rating")
+plt.ylabel("Number of Reviews")
+plt.show()
+
+# Step 7: Likes Analysis
+print("\nTop Reviews with Most Likes:")
+print(df[['userName','thumbsUpCount']].sort_values(by='thumbsUpCount', ascending=False).head())
+
+plt.figure()
+df['thumbsUpCount'].plot(kind='hist')
+plt.title("Distribution of Likes on Reviews")
+plt.xlabel("Likes")
+plt.ylabel("Frequency")
+plt.show()
+
+# Step 8: Review Length
+df['review_length'] = df['content'].astype(str).apply(len)
+
+print("\nAverage Review Length:")
+print(df['review_length'].mean())
+
+plt.figure()
+df['review_length'].plot(kind='hist')
+plt.title("Review Length Distribution")
+plt.xlabel("Length of Review")
+plt.ylabel("Frequency")
+plt.show()
+
+# Step 9: Sentiment Analysis
+df['sentiment'] = df['content'].astype(str).apply(lambda x: TextBlob(x).sentiment.polarity)
+
+plt.figure()
+df['sentiment'].plot(kind='hist')
+plt.title("Sentiment Distribution of Reviews")
+plt.xlabel("Sentiment Score")
+plt.ylabel("Frequency")
+plt.show()
+
+# Step 10: Convert Date Column
+df['at'] = pd.to_datetime(df['at'])
+
+reviews_by_year = df['at'].dt.year.value_counts().sort_index()
+
+plt.figure()
+reviews_by_year.plot(kind='line')
+plt.title("Number of Reviews by Year")
+plt.xlabel("Year")
+plt.ylabel("Number of Reviews")
+plt.show()
+
+# Step 11: Sample Output
+print("\nSample Reviews with Sentiment:")
+print(df[['content','score','sentiment']].head())
+
+print("\nAnalysis Completed Successfully!")
